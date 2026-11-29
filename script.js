@@ -174,6 +174,31 @@
       <div class="trend-insight"><b>${esc(comparison)}</b><span>Compared with previous month</span></div>
       <div class="trend-insight"><b>${biggest?'₹'+money(biggest[1]):'—'}</b><span>Highest-spend day${biggest?' · '+prettyDay(biggest[0]):''}</span></div>
       <div class="trend-insight"><b>${view.month&&budget>current?'₹'+money(dailyLimit):'—'}</b><span>Suggested daily limit to stay in budget</span></div>`;
+    // Year-wise totals and month-by-month breakdown
+    const availableYears = [...new Set([String(new Date().getFullYear()), ...expenses.map(e => e.date.slice(0,4))])].sort().reverse();
+    const yearPicker = $('yearPicker');
+    const previousYear = yearPicker.value;
+    yearPicker.innerHTML = availableYears.map(y => `<option value="${y}">${y}</option>`).join('');
+    const selectedYear = availableYears.includes(previousYear) ? previousYear : String(new Date().getFullYear());
+    yearPicker.value = selectedYear;
+    const yearItems = expenses.filter(e => e.date.startsWith(selectedYear + '-'));
+    const yearTotal = sum(yearItems);
+    const yearByCat = CATEGORIES.map(c => ({...c,total:sum(yearItems.filter(e=>e.category===c.name))})).sort((a,b)=>b.total-a.total);
+    const annualAverage = yearTotal / 12;
+    $('yearSummary').innerHTML = `
+      <div class="year-stat"><b>₹${money(yearTotal)}</b><span>Total spent in ${selectedYear}</span></div>
+      <div class="year-stat"><b>${yearItems.length}</b><span>Total transactions</span></div>
+      <div class="year-stat"><b>${yearByCat[0]&&yearByCat[0].total?'₹'+money(yearByCat[0].total):'—'}</b><span>Top category: ${yearByCat[0]&&yearByCat[0].total?esc(yearByCat[0].name):'—'}</span></div>`;
+    const annualMonths = Array.from({length:12},(_,i)=>{
+      const key=selectedYear+'-'+pad(i+1);
+      return {label:new Date(Number(selectedYear),i,1).toLocaleDateString('en-IN',{month:'short'}),total:sum(yearItems.filter(e=>e.date.startsWith(key)))};
+    });
+    const maxAnnualMonth=Math.max(1,...annualMonths.map(m=>m.total));
+    $('yearChart').innerHTML=annualMonths.map(m=>{
+      const height=m.total?Math.max(4,m.total/maxAnnualMonth*100):3;
+      return `<div class="year-month"><span class="year-month-value">${m.total?'₹'+money(m.total):'—'}</span><div class="year-month-bar" style="height:${height}%"></div><span class="year-month-label">${m.label}</span></div>`;
+    }).join('');
+
 
     // chips
     $('chips').innerHTML = ['All', ...CATEGORIES.map((c) => c.name)]
@@ -266,6 +291,7 @@
   });
   $('search').addEventListener('input', (ev) => { view.q = ev.target.value; render(); });
   $('monthPicker').addEventListener('change', (ev) => { view.month = ev.target.value; render(); });
+  $('yearPicker').addEventListener('change', () => render());
   $('allTime').addEventListener('click', () => { view.month = ''; render(); });
   function shiftMonth(delta) {
     const [y, m] = (view.month || thisMonth()).split('-').map(Number);

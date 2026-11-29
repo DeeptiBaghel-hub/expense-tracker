@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261129-2">
+  <link rel="stylesheet" href="style.css?v=20261129-3">
 </head>
 <body>
   <header class="top">
@@ -95,6 +95,15 @@
         <div class="list-head"><h2 id="trendTitle">Monthly spending trend</h2><span class="hint" id="trendMeta">Last 6 months</span></div>
         <div class="trend-insights" id="trendInsights"></div>
         <div class="month-chart" id="monthChart" role="img" aria-label="Monthly spending for the last six months"></div>
+      </section>
+
+      <section class="card" aria-labelledby="yearTitle">
+        <div class="list-head">
+          <h2 id="yearTitle">Year-wise expenses</h2>
+          <select id="yearPicker" aria-label="Choose year" class="year-picker"></select>
+        </div>
+        <div class="year-summary" id="yearSummary"></div>
+        <div class="year-chart" id="yearChart" role="img" aria-label="Monthly expenses for the selected year"></div>
       </section>
 
       <section class="card" aria-labelledby="listTitle">
