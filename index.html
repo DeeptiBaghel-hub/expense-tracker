@@ -1,39 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Expense Tracker</title>
-
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-
-    <!-- Your CSS -->
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Expense Tracker</title>
+  <meta name="description" content="Track hostel, academic, outing and clothes expenses date-wise and export them to Excel.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💰%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <div class="app">
-
-        <h1>💰 Expense Tracker</h1>
-
-        <div class="card input-card">
-            <input type="text" id="category" placeholder="Category">
-            <input type="number" id="amount" placeholder="Amount">
-            <button onclick="addExpense()">Add Expense</button>
-        </div>
-
-        <div class="card summary-card">
-            <h2>Total Balance</h2>
-            <p>₹ <span id="total">0</span></p>
-        </div>
-
-        <div class="card list-card">
-            <h2>Transactions</h2>
-            <ul id="expense-list"></ul>
-        </div>
-
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Student Expense Tracker</h1>
+        <p class="sub">Hostel, academics, outings, clothes. Day by day.</p>
+      </div>
+      <div class="month-nav" role="group" aria-label="Choose month">
+        <button type="button" class="ghost" id="prevMonth" aria-label="Previous month">‹</button>
+        <input type="month" id="monthPicker" aria-label="Month">
+        <button type="button" class="ghost" id="nextMonth" aria-label="Next month">›</button>
+        <button type="button" class="ghost" id="allTime">All time</button>
+      </div>
     </div>
+  </header>
 
-    <script src="script.js"></script>
+  <main class="wrap layout">
+    <aside class="side">
+      <section class="card" aria-labelledby="formTitle">
+        <h2 id="formTitle">Add expense</h2>
+        <form id="expenseForm" autocomplete="off">
+          <label for="date">Date</label>
+          <input type="date" id="date" required>
+
+          <label for="category">Category</label>
+          <select id="category"></select>
+
+          <label for="amount">Amount (₹)</label>
+          <input type="number" id="amount" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 250" required>
+
+          <label for="note">Note <span class="opt">(optional)</span></label>
+          <input type="text" id="note" maxlength="80" placeholder="e.g. Mess fee, notebook, Pizza with friends">
+
+          <div class="form-actions">
+            <button type="submit" class="primary" id="saveBtn">Add expense</button>
+            <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="dataTitle">
+        <h2 id="dataTitle">Your data</h2>
+        <p class="hint">Everything is saved in this browser. Export to Excel to keep a copy or open it on another device.</p>
+        <div class="data-actions">
+          <button type="button" class="primary" id="exportXlsx">Export to Excel</button>
+          <button type="button" class="ghost" id="exportPdf">Save report as PDF</button>
+          <button type="button" class="ghost" id="exportJson">Backup (JSON)</button>
+          <button type="button" class="ghost" id="importBtn">Import .xlsx / .json</button>
+          <button type="button" class="danger" id="clearAll">Clear all</button>
+        </div>
+        <input type="file" id="importFile" accept=".xlsx,.xls,.json" hidden>
+      </section>
+    </aside>
+
+    <section class="main">
+      <section class="card summary" aria-labelledby="sumTitle">
+        <p class="label" id="sumTitle"><span id="periodLabel">This month</span></p>
+        <p class="big">₹<span id="total">0</span></p>
+
+        <div id="budgetBlock">
+          <div class="budget-row">
+            <label for="budget">Monthly budget (₹)</label>
+            <input type="number" id="budget" min="0" step="100" inputmode="numeric" placeholder="Set one">
+          </div>
+          <div class="meter" id="meter" hidden><div id="meterFill"></div></div>
+          <p class="hint" id="budgetText"></p>
+        </div>
+
+        <div class="stats">
+          <div><span class="stat-n" id="statCount">0</span><span class="stat-l">entries</span></div>
+          <div><span class="stat-n" id="statAvg">–</span><span class="stat-l">average per day</span></div>
+          <div><span class="stat-n" id="statTop">–</span><span class="stat-l">biggest category</span></div>
+        </div>
+
+        <div class="split">
+          <div class="donut" id="donut" role="img" aria-label="Spending split by category"></div>
+          <ul class="breakdown" id="breakdown"></ul>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="listTitle">
+        <div class="list-head">
+          <h2 id="listTitle">Transactions</h2>
+          <span class="hint" id="listMeta"></span>
+        </div>
+        <input type="search" id="search" placeholder="Search notes, category, amount or date" aria-label="Search transactions">
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+        <div id="list"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- SheetJS: creates the Excel file in the browser (no server needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
