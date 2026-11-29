@@ -148,6 +148,33 @@
     if (document.activeElement !== $('budget')) $('budget').value = budget || '';
     $('budget').disabled = !view.month;
 
+
+    // Monthly spending trend and actionable insights
+    const selectedMonth = view.month || thisMonth();
+    const [trendYear, trendMonth] = selectedMonth.split('-').map(Number);
+    const monthTotals = Array.from({length:6},(_,i)=>{
+      const d=new Date(trendYear,trendMonth-1-(5-i),1);
+      const key=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+      return {key,label:d.toLocaleDateString('en-IN',{month:'short'}),total:sum(expenses.filter(e=>e.date.startsWith(key)))};
+    });
+    const maxMonth=Math.max(1,...monthTotals.map(m=>m.total));
+    $('monthChart').innerHTML=monthTotals.map(m=>{
+      const height=m.total?Math.max(4,m.total/maxMonth*100):3;
+      return `<div class="month-bar-wrap"><span class="month-bar-value">${m.total?'₹'+money(m.total):'—'}</span><div class="month-bar${m.key===selectedMonth?' current':''}" style="height:${height}%"></div><span class="month-bar-label">${m.label}</span></div>`;
+    }).join('');
+    $('trendMeta').textContent=`Six months up to ${prettyMonth(selectedMonth)}`;
+    const prev=monthTotals[4].total, current=sum(expenses.filter(e=>e.date.startsWith(selectedMonth)));
+    const comparison=prev===0?(current?'New spending':'No previous-month data'):(current-prev>0?'+':'')+Math.round((current-prev)/prev*100)+'% vs last month';
+    const daily={}; expenses.filter(e=>e.date.startsWith(selectedMonth)).forEach(e=>daily[e.date]=(daily[e.date]||0)+e.amount);
+    const biggest=Object.entries(daily).sort((a,b)=>b[1]-a[1])[0];
+    const daysInMonth=new Date(trendYear,trendMonth,0).getDate();
+    const daysLeft=selectedMonth===thisMonth()?Math.max(1,daysInMonth-new Date().getDate()+1):1;
+    const dailyLimit=budget>current?(budget-current)/daysLeft:0;
+    $('trendInsights').innerHTML=`
+      <div class="trend-insight"><b>${esc(comparison)}</b><span>Compared with previous month</span></div>
+      <div class="trend-insight"><b>${biggest?'₹'+money(biggest[1]):'—'}</b><span>Highest-spend day${biggest?' · '+prettyDay(biggest[0]):''}</span></div>
+      <div class="trend-insight"><b>${view.month&&budget>current?'₹'+money(dailyLimit):'—'}</b><span>Suggested daily limit to stay in budget</span></div>`;
+
     // chips
     $('chips').innerHTML = ['All', ...CATEGORIES.map((c) => c.name)]
       .map((n) => `<button type="button" class="chip" data-cat="${esc(n)}" aria-pressed="${view.cat === n}">${esc(n)}</button>`)
