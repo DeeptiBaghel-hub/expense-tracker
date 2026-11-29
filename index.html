@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261129-3">
+  <link rel="stylesheet" href="style.css?v=20261129-4">
 </head>
 <body>
   <header class="top">
@@ -104,6 +104,13 @@
         </div>
         <div class="year-summary" id="yearSummary"></div>
         <div class="year-chart" id="yearChart" role="img" aria-label="Monthly expenses for the selected year"></div>
+      </section>
+
+      <section class="card" aria-labelledby="weekTitle">
+        <div class="list-head"><h2 id="weekTitle">Weekly spending</h2><input type="date" id="weekPicker" aria-label="Choose a date in the week"></div>
+        <p class="hint" id="weekRange">Monday – Sunday</p>
+        <div class="week-summary" id="weekSummary"></div>
+        <div class="week-chart" id="weekChart" aria-label="Monday to Sunday spending breakdown"></div>
       </section>
 
       <section class="card" aria-labelledby="listTitle">

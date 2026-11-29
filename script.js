@@ -200,6 +200,35 @@
     }).join('');
 
 
+
+    // Monday-to-Sunday weekly spending breakdown
+    const weekPicker = $('weekPicker');
+    if (!weekPicker.value) weekPicker.value = today();
+    const chosen = new Date(weekPicker.value + 'T12:00:00');
+    const monday = new Date(chosen);
+    monday.setDate(chosen.getDate() - ((chosen.getDay() + 6) % 7));
+    const weekDays = Array.from({length:7},(_,i)=>{
+      const d=new Date(monday); d.setDate(monday.getDate()+i);
+      const key=dateStr(d);
+      return {key,label:d.toLocaleDateString('en-IN',{weekday:'short'}),total:sum(expenses.filter(e=>e.date===key))};
+    });
+    const sunday = weekDays[6].key;
+    const weekTotal = sum(weekDays);
+    const prevStart = new Date(monday); prevStart.setDate(monday.getDate()-7);
+    const prevKeys = Array.from({length:7},(_,i)=>{const d=new Date(prevStart);d.setDate(prevStart.getDate()+i);return dateStr(d);});
+    const previousWeekTotal = sum(expenses.filter(e=>prevKeys.includes(e.date)));
+    const weekChange = previousWeekTotal ? ((weekTotal-previousWeekTotal)/previousWeekTotal)*100 : null;
+    $('weekRange').textContent = `${prettyDay(weekDays[0].key)} – ${prettyDay(sunday)}`;
+    $('weekSummary').innerHTML = `
+      <div class="week-stat"><b>₹${money(weekTotal)}</b><span>Total this week</span></div>
+      <div class="week-stat"><b>${weekDays.filter(d=>d.total>0).length}/7</b><span>Days with spending</span></div>
+      <div class="week-stat"><b>${weekChange===null?'—':(weekChange>0?'+':'')+Math.round(weekChange)+'%'}</b><span>Vs previous week</span></div>`;
+    const maxWeek = Math.max(1,...weekDays.map(d=>d.total));
+    $('weekChart').innerHTML = weekDays.map(d=>{
+      const height=d.total?Math.max(3,d.total/maxWeek*100):0;
+      return `<div class="week-day"><span class="week-value">${d.total?'₹'+money(d.total):'—'}</span><div class="week-track"><div class="week-bar" style="height:${height}%"></div></div><span class="week-label">${d.label}</span></div>`;
+    }).join('');
+
     // chips
     $('chips').innerHTML = ['All', ...CATEGORIES.map((c) => c.name)]
       .map((n) => `<button type="button" class="chip" data-cat="${esc(n)}" aria-pressed="${view.cat === n}">${esc(n)}</button>`)
@@ -292,6 +321,7 @@
   $('search').addEventListener('input', (ev) => { view.q = ev.target.value; render(); });
   $('monthPicker').addEventListener('change', (ev) => { view.month = ev.target.value; render(); });
   $('yearPicker').addEventListener('change', () => render());
+  $('weekPicker').addEventListener('change', () => render());
   $('allTime').addEventListener('click', () => { view.month = ''; render(); });
   function shiftMonth(delta) {
     const [y, m] = (view.month || thisMonth()).split('-').map(Number);
